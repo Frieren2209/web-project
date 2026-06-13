@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>랜덤 낚시왕</title>
+</head>
+<body>
+    <h1>랜덤 낚시왕</h1>
+
+    <p>현재 돈: <span id="money">0</span>원</p>
+    <p>낚싯대 레벨: <span id="rodLevel">1</span></p>
+
+    <button onclick="goFishing()">낚시하기</button>
+    <button onclick="upgradeRod()">낚싯대 업그레이드</button>
+
+    <h2>낚시 화면</h2>
+
+    <img
+        id="fishingScene"
+        src="images/sea_wait.png"
+        width="800"
+        alt="낚시 화면">
+
+    <h2>결과</h2>
+    <p id="result">아직 낚시를 하지 않았습니다.</p>
+
+    <h2>물고기 도감</h2>
+
+    <div id="collection">
+
+    </div>
+
+    <script>
+        // 플레이어가 가진 돈 
+        let money = 0;
+        // 현재 낚시대 레벨
+        let rodLevel = 1;
+
+        // 잡은 물고기 이름을 저장하는 배열
+        let collection = [];
+
+        // 물고기 리스트
+        let fishList = [
+            {
+                name: "멸치",
+                price: 10,
+                rarity: "일반",
+                icon: "🐟",
+                sceneImage: "images/anchovy_scene.png"
+            },
+            {
+                name: "붕어",
+                price: 30,
+                rarity: "일반",
+                icon: "🐠",
+                sceneImage: "images/carp_scene.png"
+            },
+            {
+                name: "고등어",
+                price: 70,
+                rarity: "일반",
+                icon: "🐟",
+                sceneImage: "images/mackerel_scene.png"
+            },
+            {
+                name: "연어",
+                price: 150,
+                rarity: "고급",
+                icon: "🐡",
+                sceneImage: "images/salmon_scene.png"
+            },
+            {
+                name: "참치",
+                price: 300,
+                rarity: "희귀",
+                icon: "🐋",
+                sceneImage: "images/tuna_scene.png"
+            },
+            {
+                name: "상어",
+                price: 700,
+                rarity: "영웅",
+                icon: "🦈",
+                sceneImage: "images/shark_scene.png"
+            },
+            {
+                name: "황금잉어",
+                price: 1500,
+                rarity: "전설",
+                icon: "✨🐟✨",
+                sceneImage: "images/goldfish_scene.png"
+            }
+        ];
+
+        // 낚시에 실패했을 때 나오는 것들
+        let failList = [
+            "빈 깡통",
+            "해초",
+            "낡은 장화"
+        ];
+        // 낚시 기능
+        function goFishing() {
+            
+            // 대기 화면
+            document.getElementById("fishingScene").src =
+                "images/sea_wait.png";
+            
+            // 미끼를 뭄1
+            setTimeout(function () {
+                document.getElementById("fishingScene").src =
+                    "images/float1.png";
+            }, 300);
+
+            // 미끼를 뭄2
+            setTimeout(function () {
+                document.getElementById("fishingScene").src =
+                    "images/float2.png";
+            }, 600);
+            
+            setTimeout(function () {
+
+                // 0부터 99까지의 랜덤 숫자 생성
+                let chance = Math.floor(Math.random() * 100);
+
+                // 20% 확률로 낚시 실패
+                if (chance < 20) {
+                    let failIndex = Math.floor(Math.random() * failList.length);
+                    let failItem = failList[failIndex];
+
+                    document.getElementById("result").innerHTML =
+                        failItem + "을(를) 건졌다...<br>+0원";
+
+                    document.getElementById("result").style.color = "gray";
+
+                    return;
+                }
+                let maxIndex = rodLevel + 2;
+
+                if (maxIndex > fishList.length) {
+                    maxIndex = fishList.length;
+                }
+
+                let randomIndex = Math.floor(Math.random() * maxIndex);
+                let fish = fishList[randomIndex];
+
+                // 처음 잡은 물고기라면 도감에 등록
+                if (!collection.includes(fish.icon + " " + fish.name)) {
+                    collection.push(fish.icon + " " + fish.name);
+                }
+
+                // 도감 화면 업데이트
+                updateCollection();
+                
+                money = money + fish.price;
+
+                document.getElementById("fishingScene").src = fish.sceneImage;
+
+                document.getElementById("money").innerHTML = money;
+                document.getElementById("result").innerHTML =
+                    "[" + fish.rarity + "]<br>" +
+                    fish.icon + " " + fish.name + "를 잡았다!<br>" +
+                    "+" + fish.price + "원";
+                if (fish.rarity === "일반") {
+                    document.getElementById("result").style.color = "black";
+                }
+                else if (fish.rarity === "고급") {
+                    document.getElementById("result").style.color = "green";
+                }
+                else if (fish.rarity === "희귀") {
+                    document.getElementById("result").style.color = "blue";
+                }
+                else if (fish.rarity === "영웅") {
+                    document.getElementById("result").style.color = "purple";
+                }
+                else if (fish.rarity === "전설") {
+                    document.getElementById("result").style.color = "gold";
+                }
+
+            }, 1000);
+        }       
+        function upgradeRod() {
+            let upgradeCost = rodLevel * 200;
+
+            if (money >= upgradeCost) {
+                money = money - upgradeCost;
+                rodLevel = rodLevel + 1;
+
+                document.getElementById("money").innerHTML = money;
+                document.getElementById("rodLevel").innerHTML = rodLevel;
+                document.getElementById("result").innerHTML =
+                    "낚싯대를 레벨 " + rodLevel + "로 업그레이드했습니다!";
+            } else {
+                document.getElementById("result").innerHTML =
+                    "돈이 부족합니다. 필요 금액: " + upgradeCost + "원";
+            }
+        }
+        // 도감 내용을 화면에 보여주는 함수
+        function updateCollection() {
+            if (collection.length === 0) {
+                document.getElementById("collection").innerHTML =
+                    "아직 발견한 물고기가 없습니다.";
+            } else {
+                document.getElementById("collection").innerHTML =
+                    collection.join(", ");
+            }
+        }
+    </script>
+</body>
+</html>
